@@ -1,0 +1,112 @@
+import request from "supertest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// auth.ts opens a MongoDB connection and reads .env: replace it, the tests must not need either.
+vi.mock("../auth", () => ({
+  auth: { handler: vi.fn(), api: { getSession: vi.fn() } },
+  db: {},
+}));
+
+// The model must not touch the real database: keep toCard, stub create.
+vi.mock("../models/Card", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../models/Card")>();
+  return { ...original, cardModel: { create: vi.fn() } };
+});
+
+import { app } from "../app";
+import { auth } from "../auth";
+import { cardModel } from "../models/Card";
+
+const getSession = vi.mocked(auth.api.getSession) as unknown as ReturnType<typeof vi.fn>;
+const create = vi.mocked(cardModel.create) as unknown as ReturnType<typeof vi.fn>;
+
+const validBody = { question: "What does CORS stand for?", answer: "Cross-Origin Resource Sharing", topic: "web" };
+
+beforeEach(() => {
+  getSession.mockReset();
+  create.mockReset();
+  getSession.mockResolvedValue({ user: { id: "u1", name: "Ada" } });
+  // Behaves like the model: gives the document an _id and the default for known.
+  create.mockImplementation(async (data: object) => ({
+    _id: { toString: () => "c1" },
+    known: false,
+    ...data,
+  }));
+});
+
+describe("POST /api/cards", () => {
+  it("answers 401 without a login and creates nothing", async () => {
+    getSession.mockResolvedValue(null);
+    const res = await request(app).post("/api/cards").send(validBody);
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("answers 201 with the new card, known is false", async () => {
+    const res = await request(app).post("/api/cards").send(validBody);
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ id: "c1", ...validBody, known: false });
+  });
+
+  it("answers an empty topic when topic is missing", async () => {
+    const { question, answer } = validBody;
+    const res = await request(app).post("/api/cards").send({ question, answer });
+    expect(res.status).toBe(201);
+    expect(res.body.topic).toBe("");
+  });
+
+  it("takes the owner from the session, never from the body", async () => {
+    await request(app).post("/api/cards").send({ ...validBody, owner: "someone-else" });
+    expect(create).toHaveBeenCalledWith({ ...validBody, owner: "u1" });
+  });
+
+  it("ignores known and other extra fields from the body", async () => {
+    const res = await request(app)
+      .post("/api/cards")
+      .send({ ...validBody, known: true, _id: "forged" });
+    expect(res.status).toBe(201);
+    expect(res.body.known).toBe(false);
+    expect(create).toHaveBeenCalledWith({ ...validBody, owner: "u1" });
+  });
+
+  it("does not return the owner", async () => {
+    const res = await request(app).post("/api/cards").send(validBody);
+    expect(res.body).not.toHaveProperty("owner");
+    expect(res.body).not.toHaveProperty("_id");
+  });
+
+  describe("answers 400 with a message and creates nothing", () => {
+    it.each([
+      ["question is missing", { answer: "a" }],
+      ["question is only spaces", { question: "   ", answer: "a" }],
+      ["answer is missing", { question: "q" }],
+      ["answer is only spaces", { question: "q", answer: "  " }],
+      ["question is longer than 200", { question: "x".repeat(201), answer: "a" }],
+      ["answer is longer than 500", { question: "q", answer: "x".repeat(501) }],
+      ["topic is longer than 40", { question: "q", answer: "a", topic: "x".repeat(41) }],
+      ["question is not a string", { question: 42, answer: "a" }],
+      ["topic is not a string", { question: "q", answer: "a", topic: 7 }],
+    ])("when %s", async (_name, body) => {
+      const res = await request(app).post("/api/cards").send(body);
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe("string");
+      expect(res.body.error.length).toBeGreaterThan(0);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("when there is no body", async () => {
+      const res = await request(app).post("/api/cards");
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty("error");
+      expect(create).not.toHaveBeenCalled();
+    });
+  });
+
+  it("accepts the maximum lengths", async () => {
+    const res = await request(app)
+      .post("/api/cards")
+      .send({ question: "x".repeat(200), answer: "y".repeat(500), topic: "z".repeat(40) });
+    expect(res.status).toBe(201);
+  });
+});
