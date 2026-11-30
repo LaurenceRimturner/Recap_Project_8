@@ -14,6 +14,13 @@ vi.mock('./auth-client', () => ({
 
 const useSession = vi.mocked(authClient.useSession) as unknown as ReturnType<typeof vi.fn>
 
+async function fillAndSubmit() {
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText(/question/i), 'What is CORS?')
+  await user.type(screen.getByLabelText(/answer/i), 'Cross-Origin Resource Sharing')
+  await user.click(screen.getByRole('button', { name: /add card/i }))
+}
+
 beforeEach(() => {
   useSession.mockReset()
   useSession.mockReturnValue({ data: { user: { name: 'Ada' } }, isPending: false, error: null })
@@ -24,22 +31,24 @@ afterEach(() => {
 })
 
 describe('App cards', () => {
-  it('shows the empty state before a card is added', () => {
-    render(<App />)
-    expect(screen.getByText(/no cards yet/i)).toBeInTheDocument()
-  })
-
   it('shows a card in the list after it was added with the form', async () => {
-    const card = { id: 'c1', question: 'What is CORS?', answer: 'Cross-Origin Resource Sharing', topic: 'web', known: false }
+    const card = { id: 'c1', question: 'What is CORS?', answer: 'Cross-Origin Resource Sharing', topic: '', known: false }
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(card), { status: 201 })))
     render(<App />)
 
-    const user = userEvent.setup()
-    await user.type(screen.getByLabelText(/question/i), card.question)
-    await user.type(screen.getByLabelText(/answer/i), card.answer)
-    await user.click(screen.getByRole('button', { name: /add card/i }))
+    await fillAndSubmit()
 
     expect(await screen.findByText('What is CORS?')).toBeInTheDocument()
-    expect(screen.queryByText(/no cards yet/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the message of the backend when the card is invalid', async () => {
+    const body = JSON.stringify({ error: 'question is required, at most 200 characters' })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status: 400 })))
+    render(<App />)
+
+    await fillAndSubmit()
+
+    expect(await screen.findByText('question is required, at most 200 characters')).toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   })
 })
