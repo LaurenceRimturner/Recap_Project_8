@@ -1,0 +1,18 @@
+export type Card = {
+  id: string;
+  question: string;
+  answer: string;
+  topic: string;
+  known: boolean;
+};
+
+export type FormProps = {
+  question: string;
+  answer: string;
+  topic: string;
+  setQuestion: (value: string) => void;
+  setAnswer: (value: string) => void;
+  setTopic: (value: string) => void;
+  setErrorMessage: (message: string) => void;
+  onAdded: (card: Card) => void;
+};
