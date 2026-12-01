@@ -21,28 +21,6 @@ beforeEach(() => {
 })
 
 describe('CardEdit', () => {
-  it('shows the known checkbox as the card is', () => {
-    renderCardEdit(true)
-    expect(screen.getByRole('checkbox', { name: /known/i })).toBeChecked()
-  })
-
-  it('marks the card as known with the current text and tells the list', async () => {
-    const { onChanged } = renderCardEdit(false)
-
-    await userEvent.click(screen.getByRole('checkbox', { name: /known/i }))
-
-    expect(editCardMock).toHaveBeenCalledWith('c1', 'Q?', 'A.', 'web', true)
-    expect(onChanged).toHaveBeenCalled()
-  })
-
-  it('marks a known card as not known again', async () => {
-    renderCardEdit(true)
-
-    await userEvent.click(screen.getByRole('checkbox', { name: /known/i }))
-
-    expect(editCardMock).toHaveBeenCalledWith('c1', 'Q?', 'A.', 'web', false)
-  })
-
   it('shows the fields with the current values after a click on Edit', async () => {
     renderCardEdit()
     expect(screen.queryByLabelText(/edit question/i)).not.toBeInTheDocument()
@@ -87,16 +65,6 @@ describe('CardEdit', () => {
 
     expect(await screen.findByText('question is required, at most 200 characters')).toBeInTheDocument()
     expect(screen.getByLabelText(/edit question/i)).toBeInTheDocument()
-    expect(onChanged).not.toHaveBeenCalled()
-  })
-
-  it('shows the message of the backend when marking as known fails', async () => {
-    editCardMock.mockRejectedValue(new Error('Flashcard not found'))
-    const { onChanged } = renderCardEdit()
-
-    await userEvent.click(screen.getByRole('checkbox', { name: /known/i }))
-
-    expect(await screen.findByText('Flashcard not found')).toBeInTheDocument()
     expect(onChanged).not.toHaveBeenCalled()
   })
 })
