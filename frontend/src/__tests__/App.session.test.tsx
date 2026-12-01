@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import App from './App'
-import { authClient } from './auth-client'
+import App from '../App'
+import { authClient } from '../auth-client'
 
-vi.mock('./auth-client', () => ({
+vi.mock('../auth-client', () => ({
   authClient: {
     useSession: vi.fn(),
     signIn: { social: vi.fn() },

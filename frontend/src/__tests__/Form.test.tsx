@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import Form from './Form'
+import Form from '../components/Form'
 import { createCard } from '../api'
 
 vi.mock('../api', () => ({ createCard: vi.fn() }))

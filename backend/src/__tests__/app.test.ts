@@ -2,13 +2,19 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // auth.ts opens a MongoDB connection and reads .env: replace it, the tests must not need either.
-vi.mock("./auth", () => ({
+vi.mock("../auth", () => ({
   auth: { handler: vi.fn(), api: { getSession: vi.fn() } },
   db: {},
 }));
 
-import { app } from "./app";
-import { auth } from "./auth";
+// The cards route reads from the model: stub it, the tests must not touch the real database.
+vi.mock("../models/Card", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../models/Card")>();
+  return { ...original, cardModel: { create: vi.fn(), find: vi.fn().mockResolvedValue([]) } };
+});
+
+import { app } from "../app";
+import { auth } from "../auth";
 
 const getSession = vi.mocked(auth.api.getSession) as unknown as ReturnType<typeof vi.fn>;
 
