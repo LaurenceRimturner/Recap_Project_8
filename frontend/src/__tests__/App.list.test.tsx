@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { SWRConfig } from 'swr'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -40,7 +41,7 @@ describe('App card list', () => {
     expect(screen.getByText(/loading cards/i)).toBeInTheDocument()
   })
 
-  it('shows the cards loaded with GET /api/cards', async () => {
+  it('shows one card at a time from GET /api/cards and the next one after a click on Next', async () => {
     const cards = [
       { id: 'c1', question: 'What is CORS?', answer: 'Cross-Origin Resource Sharing', topic: '', known: false },
       { id: 'c2', question: 'What is SWR?', answer: 'stale-while-revalidate', topic: 'react', known: true },
@@ -50,8 +51,13 @@ describe('App card list', () => {
     renderApp()
 
     expect(await screen.findByText(/What is CORS\?/)).toBeInTheDocument()
-    expect(screen.getByText(/What is SWR\?/)).toBeInTheDocument()
+    expect(screen.queryByText(/What is SWR\?/)).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/cards')
+
+    await userEvent.click(screen.getByRole('button', { name: /next/i }))
+
+    expect(screen.getByText(/What is SWR\?/)).toBeInTheDocument()
+    expect(screen.queryByText(/What is CORS\?/)).not.toBeInTheDocument()
   })
 
   it('shows an empty state when there are no cards', async () => {

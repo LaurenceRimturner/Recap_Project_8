@@ -76,4 +76,18 @@ describe('Flashcard', () => {
     expect(screen.queryByText('✓ Known')).not.toBeInTheDocument()
     expect(article).not.toHaveClass('flashcard--known')
   })
+
+  it('makes long texts smaller so that question and answer stay readable', () => {
+    const long = { ...card, question: 'q'.repeat(120), answer: 'a'.repeat(300) }
+    render(<Flashcard card={long} onChanged={vi.fn()} />)
+
+    expect(within(screen.getByTestId('front')).getByText('q'.repeat(120))).toHaveClass('flashcard-text--long')
+    expect(within(screen.getByTestId('back')).getByText('a'.repeat(300))).toHaveClass('flashcard-text--longer')
+  })
+
+  it('keeps short texts large', () => {
+    renderFlashcard()
+    expect(screen.getByText('Q?')).not.toHaveClass('flashcard-text--long')
+    expect(screen.getByText('A.')).not.toHaveClass('flashcard-text--longer')
+  })
 })
