@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import Flashcard from '../components/Flashcard'
 
 vi.mock('../api', () => ({ editCard: vi.fn(), deleteCard: vi.fn() }))
@@ -11,6 +11,10 @@ function renderFlashcard(known = false) {
   render(<Flashcard card={{ ...card, known }} onChanged={vi.fn()} />)
   return screen.getByRole('article')
 }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('Flashcard', () => {
   it('shows question and topic on the front and answer and known on the back', () => {
@@ -89,5 +93,25 @@ describe('Flashcard', () => {
     renderFlashcard()
     expect(screen.getByText('Q?')).not.toHaveClass('flashcard-text--long')
     expect(screen.getByText('A.')).not.toHaveClass('flashcard-text--longer')
+  })
+
+  it('marks the card as turning during the flip, so the menu and the label can step aside, and not afterwards', () => {
+    vi.useFakeTimers()
+    const article = renderFlashcard()
+
+    fireEvent.click(article)
+    expect(article).toHaveClass('flashcard--turning')
+
+    act(() => {
+      vi.advanceTimersByTime(700)
+    })
+    expect(article).not.toHaveClass('flashcard--turning')
+    expect(article).toHaveClass('flashcard--flipped')
+  })
+
+  it('does not mark the card as turning when the menu is used', () => {
+    const article = renderFlashcard()
+    fireEvent.click(screen.getByRole('button', { name: /card actions/i }))
+    expect(article).not.toHaveClass('flashcard--turning')
   })
 })
