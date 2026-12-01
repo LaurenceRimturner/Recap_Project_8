@@ -23,7 +23,7 @@ export default function Form({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="add-form" onSubmit={handleSubmit}>
       <label>
         Question
         <input value={question} onChange={(e) => setQuestion(e.target.value)} />
