@@ -43,3 +43,13 @@ export const editCard = async (
   }
   return data;
 };
+
+export const deleteCard = async (id: string): Promise<void> => {
+  const response = await fetch(`/api/cards/${id}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) {
+    const data = await response.json();
+    throw new Error(data.error);
+  }
+};

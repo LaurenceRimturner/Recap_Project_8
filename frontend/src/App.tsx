@@ -2,6 +2,7 @@ import { useState } from "react";
 import { authClient } from "./auth-client";
 import Form from "./components/Form";
 import CardEdit from "./components/CardEdit";
+import CardDelete from "./components/CardDelete";
 import useSWR from "swr";
 import { fetchCards } from "./api";
 function App() {
@@ -79,6 +80,7 @@ function App() {
           <li key={card.id}>
             <span>{card.question}</span> <span>{card.answer}</span>
             <CardEdit card={card} onChanged={mutate} />
+            <CardDelete card={card} onChanged={mutate} />
           </li>
         ))}
       </ul>

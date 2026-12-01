@@ -10,7 +10,7 @@ vi.mock("../auth", () => ({
 // The model must not touch the real database: keep toCard, stub create.
 vi.mock("../models/Card", async (importOriginal) => {
   const original = await importOriginal<typeof import("../models/Card")>();
-  return { ...original, cardModel: { create: vi.fn(), find: vi.fn(), findOneAndUpdate: vi.fn() } };
+  return { ...original, cardModel: { create: vi.fn(), find: vi.fn(), findOneAndUpdate: vi.fn(), findOneAndDelete: vi.fn() } };
 });
 
 import { app } from "../app";
@@ -22,6 +22,8 @@ const create = vi.mocked(cardModel.create) as unknown as ReturnType<typeof vi.fn
 
 const find = vi.mocked(cardModel.find) as unknown as ReturnType<typeof vi.fn>;
 const findOneAndUpdate = vi.mocked(cardModel.findOneAndUpdate) as unknown as ReturnType<typeof vi.fn>;
+
+const findOneAndDelete = vi.mocked(cardModel.findOneAndDelete) as unknown as ReturnType<typeof vi.fn>;
 
 const validBody = { question: "What does CORS stand for?", answer: "Cross-Origin Resource Sharing", topic: "web" };
 const validPutBody = { ...validBody, known: true };
@@ -39,6 +41,9 @@ beforeEach(() => {
     owner: "u1",
     ...update,
   }));
+  findOneAndDelete.mockReset();
+  // Behaves like the model: the filter finds the card and it is returned.
+  findOneAndDelete.mockResolvedValue({ _id: { toString: () => cardId }, owner: "u1", ...validPutBody });
   getSession.mockResolvedValue({ user: { id: "u1", name: "Ada" } });
   // Behaves like the model: gives the document an _id and the default for known.
   create.mockImplementation(async (data: object) => ({
@@ -241,5 +246,40 @@ describe("PUT /api/cards/:id", () => {
     expect(res.status).toBe(404);
     expect(res.body).toHaveProperty("error");
     expect(findOneAndUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("DELETE /api/cards/:id", () => {
+  it("answers 401 without a login and deletes nothing", async () => {
+    getSession.mockResolvedValue(null);
+    const res = await request(app).delete(`/api/cards/${cardId}`);
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error");
+    expect(findOneAndDelete).not.toHaveBeenCalled();
+  });
+
+  it("answers 204 without a body", async () => {
+    const res = await request(app).delete(`/api/cards/${cardId}`);
+    expect(res.status).toBe(204);
+    expect(res.text).toBe("");
+  });
+
+  it("looks for the card by id and session user", async () => {
+    await request(app).delete(`/api/cards/${cardId}`).query({ owner: "someone-else" });
+    expect(findOneAndDelete).toHaveBeenCalledWith({ _id: cardId, owner: "u1" });
+  });
+
+  it("answers 404 when the card does not exist or belongs to someone else", async () => {
+    findOneAndDelete.mockResolvedValue(null);
+    const res = await request(app).delete(`/api/cards/${cardId}`);
+    expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty("error");
+  });
+
+  it("answers 404, not 500, for an id that is not a valid id", async () => {
+    const res = await request(app).delete("/api/cards/not-an-id");
+    expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty("error");
+    expect(findOneAndDelete).not.toHaveBeenCalled();
   });
 });

@@ -21,3 +21,8 @@ export type CardEditProps = {
   card: Card;
   onChanged: () => void;
 };
+
+export type CardDeleteProps = {
+  card: Card;
+  onChanged: () => void;
+};

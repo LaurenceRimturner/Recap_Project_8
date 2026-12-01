@@ -92,3 +92,22 @@ cardsRouter.put("/:id", async (request, response) => {
   }
   response.status(200).json(toCard(card));
 });
+
+cardsRouter.delete("/:id", async (request, response) => {
+  const owner = response.locals.userId as string;
+
+  if (!isValidObjectId(request.params.id)) {
+    response.status(404).json({ error: "Flashcard not found" });
+    return;
+  }
+  const card = await cardModel.findOneAndDelete({
+    _id: request.params.id,
+    owner,
+  });
+
+  if (!card) {
+    response.status(404).json({ error: "Flashcard not found" });
+    return;
+  }
+  response.status(204).send();
+});
