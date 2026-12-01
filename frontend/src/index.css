@@ -146,13 +146,36 @@ label {
   display: grid;
   grid-template-columns: 2fr 2fr 1fr auto;
   align-items: end;
-  gap: 12px;
-  padding-bottom: 28px;
-  margin-bottom: 36px;
-  border-bottom: 1px solid var(--rule);
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 40px;
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
   }
+}
+
+.add-form label {
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.add-form input {
+  background: var(--bg);
+  border-color: #3a3e4a;
+}
+
+.add-form input:hover {
+  border-color: var(--text);
+}
+
+.add-form input:focus {
+  border-color: var(--accent);
 }
 
 .add-form button[type="submit"] {
@@ -186,7 +209,7 @@ label {
 
 .message--empty {
   color: var(--text);
-  border-style: dashed;
+  border-color: transparent;
   text-align: center;
 }
 

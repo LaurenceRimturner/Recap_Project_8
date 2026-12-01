@@ -17,6 +17,9 @@ export default function Form({
       const card = await createCard(question, answer, topic);
       onAdded(card);
       setErrorMessage("");
+      setQuestion("");
+      setAnswer("");
+      setTopic("");
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Fehler");
     }
