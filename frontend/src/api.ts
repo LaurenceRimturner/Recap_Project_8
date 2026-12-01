@@ -1,9 +1,17 @@
 import type { Card } from "./types";
 
+export const fetchCards = async (): Promise<Card[]> => {
+  const response = await fetch("/api/cards");
+  if (!response.ok) {
+    throw new Error("Cards could not be loaded");
+  }
+  return response.json();
+};
+
 export const createCard = async (
   question: string,
   answer: string,
-  topic: string
+  topic: string,
 ): Promise<Card> => {
   const response = await fetch("/api/cards", {
     method: "POST",
