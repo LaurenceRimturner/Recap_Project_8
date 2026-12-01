@@ -16,23 +16,9 @@ export default function CardEdit({ card, onChanged }: CardEditProps) {
       setEditMode(false);
       setErrorMessage("");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Fehler");
-    }
-  }
-
-  async function handleKnown() {
-    try {
-      await editCard(
-        card.id,
-        card.question,
-        card.answer,
-        card.topic,
-        !card.known,
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not edit the card",
       );
-      setErrorMessage("");
-      onChanged();
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Fehler");
     }
   }
 
@@ -62,17 +48,7 @@ export default function CardEdit({ card, onChanged }: CardEditProps) {
           </button>
         </form>
       ) : (
-        <>
-          <button onClick={() => setEditMode(true)}>Edit</button>
-          <label>
-            Known
-            <input
-              type="checkbox"
-              checked={card.known}
-              onChange={handleKnown}
-            />
-          </label>
-        </>
+        <button onClick={() => setEditMode(true)}>Edit</button>
       )}
     </div>
   );

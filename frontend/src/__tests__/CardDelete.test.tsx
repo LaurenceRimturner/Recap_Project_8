@@ -39,4 +39,12 @@ describe('CardDelete', () => {
     expect(await screen.findByText('Flashcard not found')).toBeInTheDocument()
     expect(onChanged).not.toHaveBeenCalled()
   })
+
+  it('is written like the other buttons and marked as dangerous', () => {
+    renderCardDelete()
+
+    const button = screen.getByRole('button', { name: /delete/i })
+    expect(button).toHaveTextContent(/^Delete$/)
+    expect(button).toHaveClass('button-danger')
+  })
 })

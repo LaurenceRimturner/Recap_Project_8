@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { authClient } from "./auth-client";
 import Form from "./components/Form";
-import CardEdit from "./components/CardEdit";
-import CardDelete from "./components/CardDelete";
+import CardDeck from "./components/CardDeck";
 import useSWR from "swr";
 import { fetchCards } from "./api";
 function App() {
@@ -51,16 +50,20 @@ function App() {
   if (!session) {
     return (
       <main>
-        <button onClick={login}>Login mit GitHub</button>
         <h1>Flashcards</h1>
+        <button onClick={login}>Login mit GitHub</button>
       </main>
     );
   }
   return (
     <main>
-      <button onClick={logout}>Logout</button>
-      <h1>Flashcards</h1>
-      <h2>{session.user.name}</h2>
+      <header className="app-header">
+        <h1>Flashcards</h1>
+        <div className="app-user">
+          <h2>{session.user.name}</h2>
+          <button onClick={logout}>Logout</button>
+        </div>
+      </header>
       <Form
         question={question}
         answer={answer}
@@ -71,19 +74,15 @@ function App() {
         setErrorMessage={setErrorMessage}
         onAdded={() => mutate()}
       />
-      {errorMessage && <p>{errorMessage}</p>}
-      {cardsLoading && <p>Loading cards...</p>}
-      {cardsError && <p>Could not load the cards.</p>}
-      {cards && cards.length === 0 && <p>No cards yet.</p>}
-      <ul>
-        {cards?.map((card) => (
-          <li key={card.id}>
-            <span>{card.question}</span> <span>{card.answer}</span>
-            <CardEdit card={card} onChanged={mutate} />
-            <CardDelete card={card} onChanged={mutate} />
-          </li>
-        ))}
-      </ul>
+      {errorMessage && <p className="message message--error">{errorMessage}</p>}
+      {cardsLoading && <p className="message">Loading cards...</p>}
+      {cardsError && (
+        <p className="message message--error">Could not load the cards.</p>
+      )}
+      {cards && cards.length === 0 && (
+        <p className="message message--empty">No cards yet.</p>
+      )}
+      {cards && <CardDeck cards={cards} onChanged={mutate} />}
     </main>
   );
 }
