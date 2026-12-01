@@ -26,7 +26,7 @@ export default function CardKnown({ card, onChanged }: CardKnownProps) {
   return (
     <div>
       {errorMessage && <p>{errorMessage}</p>}
-      <label>
+      <label className="known-toggle">
         Known
         <input type="checkbox" checked={card.known} onChange={handleKnown} />
       </label>

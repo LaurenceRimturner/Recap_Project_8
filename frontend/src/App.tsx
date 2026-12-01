@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { authClient } from "./auth-client";
 import Form from "./components/Form";
-import Flashcard from "./components/Flashcard";
+import CardDeck from "./components/CardDeck";
 import useSWR from "swr";
 import { fetchCards } from "./api";
 function App() {
@@ -82,13 +82,7 @@ function App() {
       {cards && cards.length === 0 && (
         <p className="message message--empty">No cards yet.</p>
       )}
-      <ul className="card-grid">
-        {cards?.map((card) => (
-          <li key={card.id}>
-            <Flashcard card={card} onChanged={mutate} />
-          </li>
-        ))}
-      </ul>
+      {cards && <CardDeck cards={cards} onChanged={mutate} />}
     </main>
   );
 }

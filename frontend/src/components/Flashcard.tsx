@@ -1,30 +1,19 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { FlashcardProps } from "../types";
 import CardEdit from "./CardEdit";
 import CardDelete from "./CardDelete";
 import CardKnown from "./CardKnown";
 
-const MAX_TILT = 8;
+// Long texts get a smaller size so that question and answer stay readable.
+function textClass(text: string) {
+  if (text.length > 220) return "flashcard-text flashcard-text--longer";
+  if (text.length > 100) return "flashcard-text flashcard-text--long";
+  return "flashcard-text";
+}
 
 export default function Flashcard({ card, onChanged }: FlashcardProps) {
   const [flipped, setFlipped] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const cardRef = useRef<HTMLElement>(null);
-
-  function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const element = cardRef.current;
-    if (!element) return;
-    const rect = element.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    element.style.setProperty("--rx", `${(-y * MAX_TILT * 2).toFixed(2)}deg`);
-    element.style.setProperty("--ry", `${(x * MAX_TILT * 2).toFixed(2)}deg`);
-  }
-
-  function handleMouseLeave() {
-    cardRef.current?.style.setProperty("--rx", "0deg");
-    cardRef.current?.style.setProperty("--ry", "0deg");
-  }
 
   const className = [
     "flashcard",
@@ -35,13 +24,7 @@ export default function Flashcard({ card, onChanged }: FlashcardProps) {
     .join(" ");
 
   return (
-    <article
-      ref={cardRef}
-      className={className}
-      onClick={() => setFlipped((prev) => !prev)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
+    <article className={className} onClick={() => setFlipped((prev) => !prev)}>
       {card.known && <span className="flashcard-badge">✓ Known</span>}
       <div className="flashcard-actions" onClick={(e) => e.stopPropagation()}>
         <button
@@ -60,11 +43,13 @@ export default function Flashcard({ card, onChanged }: FlashcardProps) {
       </div>
       <div className="flashcard-inner">
         <div className="flashcard-face flashcard-front" data-testid="front">
-          <p className="flashcard-text">{card.question}</p>
+          <p className="flashcard-label">Question</p>
+          <p className={textClass(card.question)}>{card.question}</p>
           {card.topic && <p className="flashcard-topic">{card.topic}</p>}
         </div>
         <div className="flashcard-face flashcard-back" data-testid="back">
-          <p className="flashcard-text">{card.answer}</p>
+          <p className="flashcard-label">Answer</p>
+          <p className={textClass(card.answer)}>{card.answer}</p>
           <div onClick={(e) => e.stopPropagation()}>
             <CardKnown card={card} onChanged={onChanged} />
           </div>

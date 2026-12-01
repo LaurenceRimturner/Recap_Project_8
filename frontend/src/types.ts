@@ -27,6 +27,11 @@ export type CardKnownProps = {
   onChanged: () => void;
 };
 
+export type CardDeckProps = {
+  cards: Card[];
+  onChanged: () => void;
+};
+
 export type FlashcardProps = {
   card: Card;
   onChanged: () => void;
