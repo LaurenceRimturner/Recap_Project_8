@@ -16,3 +16,8 @@ export type FormProps = {
   setErrorMessage: (message: string) => void;
   onAdded: (card: Card) => void;
 };
+
+export type CardEditProps = {
+  card: Card;
+  onChanged: () => void;
+};

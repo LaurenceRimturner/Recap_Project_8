@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { authClient } from "./auth-client";
 import Form from "./components/Form";
+import CardEdit from "./components/CardEdit";
 import useSWR from "swr";
 import { fetchCards } from "./api";
 function App() {
@@ -77,6 +78,7 @@ function App() {
         {cards?.map((card) => (
           <li key={card.id}>
             <span>{card.question}</span> <span>{card.answer}</span>
+            <CardEdit card={card} onChanged={mutate} />
           </li>
         ))}
       </ul>
