@@ -20,8 +20,12 @@ export default function CardDelete({ card, onChanged }: CardDeleteProps) {
   return (
     <>
       {errorMessage && <p>{errorMessage}</p>}
-      <button type="button" onClick={handleDelete}>
-        DELETE
+      <button
+        type="button"
+        className="button-danger"
+        onClick={handleDelete}
+      >
+        Delete
       </button>
     </>
   );

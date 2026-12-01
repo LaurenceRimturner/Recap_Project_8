@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FlashcardProps } from "../types";
 import CardEdit from "./CardEdit";
 import CardDelete from "./CardDelete";
 import CardKnown from "./CardKnown";
+
+// Same as the flip transition in index.css.
+const FLIP_MS = 600;
 
 // Long texts get a smaller size so that question and answer stay readable.
 function textClass(text: string) {
@@ -14,17 +17,30 @@ function textClass(text: string) {
 export default function Flashcard({ card, onChanged }: FlashcardProps) {
   const [flipped, setFlipped] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [turning, setTurning] = useState(false);
+  const turnTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(turnTimer.current), []);
+
+  // While the card turns, the menu and the label step aside instead of hanging in the air.
+  function flip() {
+    setFlipped((prev) => !prev);
+    setTurning(true);
+    clearTimeout(turnTimer.current);
+    turnTimer.current = setTimeout(() => setTurning(false), FLIP_MS);
+  }
 
   const className = [
     "flashcard",
     card.known && "flashcard--known",
     flipped && "flashcard--flipped",
+    turning && "flashcard--turning",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <article className={className} onClick={() => setFlipped((prev) => !prev)}>
+    <article className={className} onClick={flip}>
       {card.known && <span className="flashcard-badge">✓ Known</span>}
       <div className="flashcard-actions" onClick={(e) => e.stopPropagation()}>
         <button
@@ -50,7 +66,7 @@ export default function Flashcard({ card, onChanged }: FlashcardProps) {
         <div className="flashcard-face flashcard-back" data-testid="back">
           <p className="flashcard-label">Answer</p>
           <p className={textClass(card.answer)}>{card.answer}</p>
-          <div onClick={(e) => e.stopPropagation()}>
+          <div className="flashcard-footer" onClick={(e) => e.stopPropagation()}>
             <CardKnown card={card} onChanged={onChanged} />
           </div>
         </div>
