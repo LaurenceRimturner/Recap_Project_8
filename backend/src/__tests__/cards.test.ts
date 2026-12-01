@@ -10,7 +10,7 @@ vi.mock("../auth", () => ({
 // The model must not touch the real database: keep toCard, stub create.
 vi.mock("../models/Card", async (importOriginal) => {
   const original = await importOriginal<typeof import("../models/Card")>();
-  return { ...original, cardModel: { create: vi.fn() } };
+  return { ...original, cardModel: { create: vi.fn(), find: vi.fn() } };
 });
 
 import { app } from "../app";
@@ -20,11 +20,15 @@ import { cardModel } from "../models/Card";
 const getSession = vi.mocked(auth.api.getSession) as unknown as ReturnType<typeof vi.fn>;
 const create = vi.mocked(cardModel.create) as unknown as ReturnType<typeof vi.fn>;
 
+const find = vi.mocked(cardModel.find) as unknown as ReturnType<typeof vi.fn>;
+
 const validBody = { question: "What does CORS stand for?", answer: "Cross-Origin Resource Sharing", topic: "web" };
 
 beforeEach(() => {
   getSession.mockReset();
   create.mockReset();
+  find.mockReset();
+  find.mockResolvedValue([]);
   getSession.mockResolvedValue({ user: { id: "u1", name: "Ada" } });
   // Behaves like the model: gives the document an _id and the default for known.
   create.mockImplementation(async (data: object) => ({
@@ -32,6 +36,40 @@ beforeEach(() => {
     known: false,
     ...data,
   }));
+});
+
+describe("GET /api/cards", () => {
+  it("answers 401 without a login and reads nothing", async () => {
+    getSession.mockResolvedValue(null);
+    const res = await request(app).get("/api/cards");
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error");
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it("answers 200 with an empty list when the user has no cards", async () => {
+    const res = await request(app).get("/api/cards");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it("asks only for the cards of the session user", async () => {
+    await request(app).get("/api/cards").query({ owner: "someone-else" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1" });
+  });
+
+  it("answers the cards with id, question, answer, topic and known only", async () => {
+    find.mockResolvedValue([
+      { _id: { toString: () => "c1" }, question: "q1", answer: "a1", topic: "web", known: true, owner: "u1" },
+      { _id: { toString: () => "c2" }, question: "q2", answer: "a2", known: false, owner: "u1" },
+    ]);
+    const res = await request(app).get("/api/cards");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([
+      { id: "c1", question: "q1", answer: "a1", topic: "web", known: true },
+      { id: "c2", question: "q2", answer: "a2", topic: "", known: false },
+    ]);
+  });
 });
 
 describe("POST /api/cards", () => {

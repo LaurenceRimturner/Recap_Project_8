@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { authClient } from "./auth-client";
 import Form from "./components/Form";
-import type { Card } from "./types";
+import useSWR from "swr";
+import { fetchCards } from "./api";
 function App() {
   // SEVENTH useSession (frontend)
-  const { data: session, isPending, error } = authClient.useSession();
+  const {
+    data: session,
+    isPending,
+    error: authClientError,
+  } = authClient.useSession();
+  const {
+    data: cards,
+    error: cardsError,
+    isLoading: cardsLoading,
+    mutate,
+  } = useSWR(session ? ["/api/cards", session.user.id] : null, () =>
+    fetchCards(),
+  );
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [topic, setTopic] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [cards, setCards] = useState<Card[]>([]);
 
   function login() {
     authClient.signIn.social({ provider: "github", callbackURL: "/" });
@@ -26,7 +38,7 @@ function App() {
       </main>
     );
   }
-  if (error) {
+  if (authClientError) {
     return (
       <main>
         <h1>Flashcards</h1>
@@ -55,12 +67,17 @@ function App() {
         setAnswer={setAnswer}
         setTopic={setTopic}
         setErrorMessage={setErrorMessage}
-        onAdded={(card) => setCards([...cards, card])}
+        onAdded={() => mutate()}
       />
       {errorMessage && <p>{errorMessage}</p>}
+      {cardsLoading && <p>Loading cards...</p>}
+      {cardsError && <p>Could not load the cards.</p>}
+      {cards && cards.length === 0 && <p>No cards yet.</p>}
       <ul>
-        {cards.map((card) => (
-          <li key={card.id}>{card.question}</li>
+        {cards?.map((card) => (
+          <li key={card.id}>
+            <span>{card.question}</span> <span>{card.answer}</span>
+          </li>
         ))}
       </ul>
     </main>
