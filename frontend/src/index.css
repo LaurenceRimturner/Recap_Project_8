@@ -264,8 +264,10 @@ label {
   transform: rotateY(180deg);
 }
 
-/* Known: a white ring around the card, with a gap to the dark page */
-.flashcard--known {
+/* Known: a white ring around the card, with a gap to the dark page.
+   It sits on the turning part, so it turns with the card instead of staying behind. */
+.flashcard--known .flashcard-inner {
+  border-radius: var(--radius);
   box-shadow:
     0 0 0 3px var(--bg),
     0 0 0 6px var(--known);
