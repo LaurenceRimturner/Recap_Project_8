@@ -33,25 +33,27 @@ function App() {
 
   if (isPending) {
     return (
-      <main>
+      <main className="auth-screen">
         <h1>Flashcards</h1>
-        <p>Is Loading...</p>
+        <p className="message">Is Loading...</p>
       </main>
     );
   }
   if (authClientError) {
     return (
-      <main>
+      <main className="auth-screen">
         <h1>Flashcards</h1>
-        <p>Couldn't connect.</p>
+        <p className="message message--error">Couldn't connect.</p>
       </main>
     );
   }
   if (!session) {
     return (
-      <main>
+      <main className="auth-screen">
         <h1>Flashcards</h1>
-        <button onClick={login}>Login mit GitHub</button>
+        <button className="login-button" onClick={login}>
+          Login mit GitHub
+        </button>
       </main>
     );
   }

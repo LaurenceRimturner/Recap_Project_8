@@ -41,7 +41,7 @@ body {
 }
 
 #root {
-  max-width: 820px;
+  max-width: 1100px;
   min-height: 100svh;
   margin: 0 auto;
   padding: 0 24px 64px;
@@ -144,7 +144,7 @@ label {
 
 .add-form {
   display: grid;
-  grid-template-columns: 2fr 2fr 1fr auto;
+  grid-template-columns: repeat(3, 1fr);
   align-items: end;
   gap: 16px;
   padding: 20px 24px;
@@ -155,6 +155,13 @@ label {
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
   }
+}
+
+/* The button gets its own row, so it does not move around with the field widths. */
+.add-form button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 140px;
 }
 
 .add-form label {
@@ -189,6 +196,39 @@ label {
   border-color: var(--accent-2);
 }
 
+/* Login, loading and error screen: one centered block */
+
+.auth-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 80svh;
+  text-align: center;
+}
+
+.auth-screen h1 {
+  font-size: clamp(44px, 9vw, 72px);
+}
+
+.login-button {
+  padding: 14px 28px;
+  font-size: 16px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.login-button:hover:not(:disabled) {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.auth-screen .message {
+  margin-bottom: 0;
+}
+
 /* Loading, error and empty states */
 
 .message {
@@ -219,7 +259,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
 }
 
@@ -249,7 +289,7 @@ label {
 
 .flashcard {
   position: relative;
-  height: 440px;
+  height: 460px;
   cursor: pointer;
   perspective: 1600px;
   border-radius: var(--radius);
@@ -263,7 +303,7 @@ label {
 }
 
 .flashcard--flipped .flashcard-inner {
-  transform: rotateY(180deg);
+  transform: rotateX(180deg);
 }
 
 .flashcard-face {
@@ -284,7 +324,7 @@ label {
 }
 
 .flashcard-back {
-  transform: rotateY(180deg);
+  transform: rotateX(180deg);
 }
 
 /* Known: a white ring around the card, with a gap to the dark page.
