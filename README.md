@@ -76,7 +76,7 @@ All errors have the shape `{ "error": "message" }`. A card in a response looks l
 | ---------------------- | --------------------------------- | ------------------------------------ | ----------------------- |
 | `GET /api/health`      | –                                 | 200 `{ "status": "ok" }`             | –                       |
 | `GET /api/me`          | –                                 | 200 the user (`name`, at least)      | 401 not logged in       |
-| `GET /api/cards`       | –                                 | 200 array of your cards              | 401 not logged in       |
+| `GET /api/cards`       | – (optional query `known`, `topic`) | 200 array of your cards          | 400 invalid query, 401  |
 | `POST /api/cards`      | `{ question, answer, topic? }`    | 201 the new card, `known` is `false` | 400 invalid, 401        |
 | `PUT /api/cards/:id`   | `{ question, answer, topic, known }` | 200 the updated card              | 400 invalid, 401, 404   |
 | `DELETE /api/cards/:id`| –                                 | 204 without body                     | 401, 404                |
@@ -87,6 +87,7 @@ All errors have the shape `{ "error": "message" }`. A card in a response looks l
 - **Ownership:** a card belongs to the user who created it. The owner comes from the session, never from the request body.
 - **404, never 403:** an id that does not exist, is not a valid id, or belongs to another user is a 404, so that ids of others do not leak.
 - **PUT replaces all four fields**, so the checkbox "known" sends the current text together with the new `known`. `question`, `answer` and `known` are required: if one is missing or has the wrong type (`known` must be `true` or `false`), the answer is a 400 and nothing is changed. A missing `topic` means an empty topic.
+- **Filter:** `GET /api/cards?known=true` returns only known cards, `?known=false` only cards not known yet. `?topic=web` returns only cards with exactly this topic (spaces around it are ignored, an empty `topic` means no filter). The two can be combined: `?known=false&topic=web`. Without query parameters you get all cards. Any other value of `known`, or `topic` given more than once, is a 400.
 - **Login routes** (login, callback, logout) are the ones from Better Auth. How you name them is up to you, as long as the frontend can log in and out.
 
 ## Tickets

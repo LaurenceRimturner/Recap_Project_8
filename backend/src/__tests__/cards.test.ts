@@ -73,6 +73,67 @@ describe("GET /api/cards", () => {
     expect(find).toHaveBeenCalledWith({ owner: "u1" });
   });
 
+  it("asks only for known cards with ?known=true", async () => {
+    await request(app).get("/api/cards").query({ known: "true" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1", known: true });
+  });
+
+  it("asks only for cards not known yet with ?known=false", async () => {
+    await request(app).get("/api/cards").query({ known: "false" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1", known: false });
+  });
+
+  it("answers 400 for any other value of known and reads nothing", async () => {
+    const res = await request(app).get("/api/cards").query({ known: "maybe" });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("error");
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it("asks only for the cards of one topic with ?topic=web", async () => {
+    await request(app).get("/api/cards").query({ topic: "web" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1", topic: "web" });
+  });
+
+  it("combines ?known=false and ?topic=web", async () => {
+    await request(app).get("/api/cards").query({ known: "false", topic: "web" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1", known: false, topic: "web" });
+  });
+
+  it("does not filter when topic is empty", async () => {
+    await request(app).get("/api/cards").query({ topic: "" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1" });
+  });
+
+  it("answers 400 when topic is given more than once and reads nothing", async () => {
+    const res = await request(app).get("/api/cards?topic=web&topic=css");
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("error");
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it("asks only for the cards of one topic with ?topic=web", async () => {
+    await request(app).get("/api/cards").query({ topic: "web" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1", topic: "web" });
+  });
+
+  it("combines ?known=false and ?topic=web", async () => {
+    await request(app).get("/api/cards").query({ known: "false", topic: "web" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1", known: false, topic: "web" });
+  });
+
+  it("does not filter when topic is empty", async () => {
+    await request(app).get("/api/cards").query({ topic: "" });
+    expect(find).toHaveBeenCalledWith({ owner: "u1" });
+  });
+
+  it("answers 400 when topic is given more than once and reads nothing", async () => {
+    const res = await request(app).get("/api/cards?topic=web&topic=css");
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("error");
+    expect(find).not.toHaveBeenCalled();
+  });
+
   it("answers the cards with id, question, answer, topic and known only", async () => {
     find.mockResolvedValue([
       { _id: { toString: () => "c1" }, question: "q1", answer: "a1", topic: "web", known: true, owner: "u1" },

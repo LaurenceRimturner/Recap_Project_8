@@ -11,13 +11,17 @@ function App() {
     isPending,
     error: authClientError,
   } = authClient.useSession();
+  const [known, setKnown] = useState<boolean | undefined>(undefined);
+  const [topicFilter, setTopicFilter] = useState("");
+  const topicQuery = topicFilter.trim();
   const {
     data: cards,
     error: cardsError,
     isLoading: cardsLoading,
     mutate,
-  } = useSWR(session ? ["/api/cards", session.user.id] : null, () =>
-    fetchCards(),
+  } = useSWR(
+    session ? ["/api/cards", session.user.id, known, topicQuery] : null,
+    () => fetchCards(known, topicQuery),
   );
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -76,6 +80,30 @@ function App() {
         setErrorMessage={setErrorMessage}
         onAdded={() => mutate()}
       />
+      <div className="filters">
+        <label>
+          Show
+          <select
+            value={known === undefined ? "all" : String(known)}
+            onChange={(e) =>
+              setKnown(
+                e.target.value === "all" ? undefined : e.target.value === "true",
+              )
+            }
+          >
+            <option value="all">All</option>
+            <option value="false">Not known yet</option>
+            <option value="true">Known</option>
+          </select>
+        </label>
+        <label>
+          Filter by topic
+          <input
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+          />
+        </label>
+      </div>
       {errorMessage && <p className="message message--error">{errorMessage}</p>}
       {cardsLoading && <p className="message">Loading cards...</p>}
       {cardsError && (
