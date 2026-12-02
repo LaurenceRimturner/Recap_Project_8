@@ -7,9 +7,18 @@ export const cardsRouter = Router();
 
 cardsRouter.use(requireAuth);
 
-cardsRouter.get("/", async (_request, response) => {
+cardsRouter.get("/", async (request, response) => {
   const owner = response.locals.userId as string;
-  const cards = await cardModel.find({ owner });
+  const filter: { owner: string; known?: boolean } = { owner };
+  const { known } = request.query;
+  if (known !== undefined) {
+    if (known !== "true" && known !== "false") {
+      response.status(400).json({ error: "known must be true or false" });
+      return;
+    }
+    filter.known = known === "true";
+  }
+  const cards = await cardModel.find(filter);
   response.json(cards.map(toCard));
 });
 

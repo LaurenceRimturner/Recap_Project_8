@@ -1,7 +1,8 @@
 import type { Card } from "./types";
 
-export const fetchCards = async (): Promise<Card[]> => {
-  const response = await fetch("/api/cards");
+export const fetchCards = async (known?: boolean): Promise<Card[]> => {
+  const query = known === undefined ? "" : `?known=${known}`;
+  const response = await fetch(`/api/cards${query}`);
   if (!response.ok) {
     throw new Error("Cards could not be loaded");
   }
