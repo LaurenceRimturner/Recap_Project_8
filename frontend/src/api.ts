@@ -1,7 +1,17 @@
 import type { Card } from "./types";
 
-export const fetchCards = async (known?: boolean): Promise<Card[]> => {
-  const query = known === undefined ? "" : `?known=${known}`;
+export const fetchCards = async (
+  known?: boolean,
+  topic?: string,
+): Promise<Card[]> => {
+  const params = new URLSearchParams();
+  if (known !== undefined) {
+    params.set("known", String(known));
+  }
+  if (topic) {
+    params.set("topic", topic);
+  }
+  const query = params.size > 0 ? `?${params}` : "";
   const response = await fetch(`/api/cards${query}`);
   if (!response.ok) {
     throw new Error("Cards could not be loaded");

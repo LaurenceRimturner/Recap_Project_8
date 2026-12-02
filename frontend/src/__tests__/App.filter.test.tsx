@@ -69,4 +69,60 @@ describe('App known filter', () => {
 
     expect(fetch).toHaveBeenLastCalledWith('/api/cards')
   })
+
+  it('asks for the cards of one topic when a topic is typed', async () => {
+    renderApp()
+    await screen.findByText(/no cards yet/i)
+
+    await userEvent.type(screen.getByLabelText(/filter by topic/i), 'web')
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/cards?topic=web')
+  })
+
+  it('combines the known filter and the topic filter', async () => {
+    renderApp()
+    await screen.findByText(/no cards yet/i)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: /show/i }), 'false')
+    await userEvent.type(screen.getByLabelText(/filter by topic/i), 'web')
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/cards?known=false&topic=web')
+  })
+
+  it('ignores spaces around the topic', async () => {
+    renderApp()
+    await screen.findByText(/no cards yet/i)
+
+    await userEvent.type(screen.getByLabelText(/filter by topic/i), ' web ')
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/cards?topic=web')
+  })
+
+  it('asks for the cards of one topic when a topic is typed', async () => {
+    renderApp()
+    await screen.findByText(/no cards yet/i)
+
+    await userEvent.type(screen.getByLabelText(/filter by topic/i), 'web')
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/cards?topic=web')
+  })
+
+  it('combines the known filter and the topic filter', async () => {
+    renderApp()
+    await screen.findByText(/no cards yet/i)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: /show/i }), 'false')
+    await userEvent.type(screen.getByLabelText(/filter by topic/i), 'web')
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/cards?known=false&topic=web')
+  })
+
+  it('ignores spaces around the topic', async () => {
+    renderApp()
+    await screen.findByText(/no cards yet/i)
+
+    await userEvent.type(screen.getByLabelText(/filter by topic/i), ' web ')
+
+    expect(fetch).toHaveBeenLastCalledWith('/api/cards?topic=web')
+  })
 })

@@ -123,9 +123,15 @@ label {
   font-weight: 500;
 }
 
-.filter {
-  max-width: 220px;
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
+}
+
+.filters label {
+  min-width: 180px;
 }
 
 /* Header */
